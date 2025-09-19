@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tradutor com API MyMemory</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background:rgb(89, 88, 88);
+            color: #6cebc5;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #4a6cf7;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .api-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .translator-container {
+            padding: 30px;
+        }
+        
+        .language-selectors {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .language-box {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .language-box h3 {
+            margin-bottom: 10px;
+            color: #4a6cf7;
+            font-size: 1rem;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #4a6cf7;
+        }
+        
+        .switch-button {
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+        }
+        
+        .switch-button:hover {
+            background: #3a5be0;
+            transform: rotate(180deg);
+        }
+        
+        .text-areas {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .text-box {
+            position: relative;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #4a6cf7;
+        }
+        
+        .text-box textarea:first-child {
+            background: #f8fafc;
+        }
+        
+        .char-count {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            font-size: 0.8rem;
+            color: #64748b;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-translate {
+            background: #4a6cf7;
+            color: white;
+        }
+        
+        .btn-translate:hover {
+            background: #3a5be0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(58, 91, 224, 0.3);
+        }
+        
+        .btn-clear {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        
+        .btn-clear:hover {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        
+        .translation-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border-left: 4px solid #4a6cf7;
+        }
+        
+        .translation-result h3 {
+            color: #4a6cf7;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        #resultText {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #334155;
+            min-height: 30px;
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .loader .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f1f5f9;
+            border-top: 4px solid #4a6cf7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            color: #b91c1c;
+        }
+        
+        .api-info {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .language-selectors {
+                flex-direction: column;
+            }
+            
+            .language-box {
+                width: 100%;
+            }
+            
+            .switch-button {
+                margin: 10px 0;
+                transform: rotate(90deg);
+            }
+            
+            .switch-button:hover {
+                transform: rotate(270deg);
+            }
+            
+            .api-badge {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-top: 10px;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-language"></i> Tradutor com API MyMemory</h1>
+            <p class="subtitle">Traduza texto entre diversos idiomas usando a API MyMemory</p>
+            <div class="api-badge">
+                <i class="fas fa-plug"></i> Conectado à API
+            </div>
+        </header>
+        
+        <div class="translator-container">
+            <div class="language-selectors">
+                <div class="language-box">
+                    <h3>Idioma de Origem</h3>
+                    <select id="sourceLanguage">
+                        <option value="auto">Detectar automaticamente</option>
+                        <option value="pt">Português</option>
+                        <option value="en">Inglês</option>
+                        <option value="es">Espanhol</option>
+                        <option value="fr">Francês</option>
+                        <option value="de">Alemão</option>
+                        <option value="it">Italiano</option>
+                        <option value="ja">Japonês</option>
+                        <option value="ru">Russo</option>
+                        <option value="zh">Chinês</option>
+                    </select>
+                </div>
+                
+                <button class="switch-button" id="switchLanguages">
+                    <i class="fas fa-exchange-alt"></i>
+                </button>
+                
+                <div class="language-box">
+                    <h3>Idioma de Destino</h3>
+                    <select id="targetLanguage">
+                        <option value="en">Inglês</option>
+                        <option value="pt">Português</option>
+                        <option value="es">Espanhol</option>
+                        <option value="fr">Francês</option>
+                        <option value="de">Alemão</option>
+                        <option value="it">Italiano</option>
+                        <option value="ja">Japonês</option>
+                        <option value="ru">Russo</option>
+                        <option value="zh">Chinês</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="text-areas">
+                <div class="text-box">
+                    <textarea id="sourceText" placeholder="Digite o texto que deseja traduzir..."></textarea>
+                    <div class="char-count">0 caracteres</div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-translate" id="translateButton">
+                        <i class="fas fa-exchange-alt"></i> Traduzir
+                    </button>
+                    <button class="btn btn-clear" id="clearButton">
+                        <i class="fas fa-eraser"></i> Limpar
+                    </button>
+                </div>
+                
+                <div class="loader" id="loader">
+                    <div class="spinner"></div>
+                    <p>Traduzindo...</p>
+                </div>
+                
+                <div class="error-message" id="errorMessage">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="errorText">Ocorreu um erro durante a tradução. Tente novamente.</span>
+                </div>
+                
+                <div class="translation-result">
+                    <h3>Tradução</h3>
+                    <div id="resultText">A tradução aparecerá aqui...</div>
+                </div>
+                
+                <div class="api-info">
+                    <i class="fas fa-info-circle"></i> Este tradutor utiliza a API MyMemory, que pode ter limitações em traduções longas ou complexas.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Tradutor com API MyMemory &copy; 2023 - Desenvolvido para fins educacionais</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const sourceText = document.getElementById('sourceText');
+            const sourceLanguage = document.getElementById('sourceLanguage');
+            const targetLanguage = document.getElementById('targetLanguage');
+            const switchButton = document.getElementById('switchLanguages');
+            const translateButton = document.getElementById('translateButton');
+            const clearButton = document.getElementById('clearButton');
+            const resultText = document.getElementById('resultText');
+            const charCount = document.querySelector('.char-count');
+            const loader = document.getElementById('loader');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Contador de caracteres
+            sourceText.addEventListener('input', function() {
+                const count = sourceText.value.length;
+                charCount.textContent = `${count} caracteres`;
+                
+                // Limitar a 500 caracteres (limitação de APIs gratuitas)
+                if (count > 500) {
+                    sourceText.value = sourceText.value.substring(0, 500);
+                    charCount.textContent = '500 caracteres (limite atingido)';
+                    charCount.style.color = '#e53e3e';
+                } else {
+                    charCount.style.color = '#64748b';
+                }
+            });
+            
+            // Trocar idiomas
+            switchButton.addEventListener('click', function() {
+                const sourceValue = sourceLanguage.value;
+                const targetValue = targetLanguage.value;
+                
+                // Não permitir troca se a origem for "auto"
+                if (sourceValue !== 'auto') {
+                    sourceLanguage.value = targetValue;
+                    targetLanguage.value = sourceValue;
+                    
+                    // Também trocar o texto se houver tradução
+                    if (resultText.textContent !== 'A tradução aparecerá aqui...') {
+                        const tempText = sourceText.value;
+                        sourceText.value = resultText.textContent;
+                        resultText.textContent = tempText;
+                    }
+                }
+            });
+            
+            // Limpar campos
+            clearButton.addEventListener('click', function() {
+                sourceText.value = '';
+                resultText.textContent = 'A tradução aparecerá aqui...';
+                charCount.textContent = '0 caracteres';
+                charCount.style.color = '#64748b';
+                errorMessage.style.display = 'none';
+            });
+            
+            // Traduzir texto
+            translateButton.addEventListener('click', function() {
+                const text = sourceText.value.trim();
+                
+                if (text === '') {
+                    showError('Por favor, digite algum texto para traduzir.');
+                    return;
+                }
+                
+                if (text.length > 500) {
+                    showError('O texto é muito longo. Limite: 500 caracteres.');
+                    return;
+                }
+                
+                // Esconder erro e mostrar loader
+                errorMessage.style.display = 'none';
+                loader.style.display = 'block';
+                resultText.textContent = '';
+                
+                // Obter idiomas selecionados
+                const sourceLang = sourceLanguage.value;
+                const targetLang = targetLanguage.value;
+                
+                // Fazer a tradução
+                translateText(text, sourceLang, targetLang)
+                    .then(translatedText => {
+                        loader.style.display = 'none';
+                        resultText.textContent = translatedText;
+                    })
+                    .catch(error => {
+                        loader.style.display = 'none';
+                        showError(error.message);
+                    });
+            });
+            
+            // Função para traduzir texto usando a API MyMemory
+            async function translateText(text, sourceLang, targetLang) {
+                // Se for detecção automática, usar inglês como padrão
+                const source = sourceLang === 'auto' ? 'en' : sourceLang;
+                
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}|${targetLang}`;
+                
+                try {
+                    const response = await fetch(url);
+                    
+                    if (!response.ok) {
+                        throw new Error(`Erro HTTP: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.responseStatus === 200) {
+                        return data.responseData.translatedText;
+                    } else {
+                        throw new Error(data.responseDetails || 'Erro desconhecido na API');
+                    }
+                } catch (error) {
+                    throw new Error('Falha na tradução: ' + error.message);
+                }
+            }
+            
+            // Função para mostrar erro
+            function showError(message) {
+                errorMessage.style.display = 'block';
+                document.getElementById('errorText').textContent = message;
+            }
+            
+            // Demo automática após 2 segundos
+            setTimeout(() => {
+                sourceText.value = "Olá! Este é um exemplo de texto para tradução.";
+                charCount.textContent = sourceText.value.length + ' caracteres';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
